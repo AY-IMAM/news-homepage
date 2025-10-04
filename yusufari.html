@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Feedback System</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        #feedbackForm {
+            margin-bottom: 20px;
+        }
+
+        #feedbackList {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        .feedbackItem {
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        #courseSelect {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Student Feedback System</h1>
+
+    <div id="feedbackForm">
+        <label for="courseSelect">Select Course:</label>
+        <select id="courseSelect">
+        </select>
+        <br>
+        <label for="studentId">Student ID:</label>
+        <input type="text" id="studentId"><br>
+
+        <label for="feedbackText">Feedback:</label><br>
+        <textarea id="feedbackText" rows="4" cols="50"></textarea><br>
+
+        <button onclick="submitFeedback()">Submit Feedback</button>
+    </div>
+
+    <div id="feedbackList">
+        <h2>Feedback:</h2>
+        <div id="feedbackItems"></div>
+    </div>
+
+    <script>
+        const courses = ["Introduction to Python", "Data Structures and Algorithms", "Web Development"]; // Example courses
+        const feedbackData = {}; // Store feedback data
+
+        function populateCourses() {
+            const courseSelect = document.getElementById("courseSelect");
+            courses.forEach(course => {
+                const option = document.createElement("option");
+                option.value = course;
+                option.textContent = course;
+                courseSelect.appendChild(option);
+                feedbackData[course] = []; // Initialize empty array for each course
+            });
+        }
+
+        function submitFeedback() {
+            const course = document.getElementById("courseSelect").value;
+            const studentId = document.getElementById("studentId").value;
+            const feedbackText = document.getElementById("feedbackText").value;
+
+            if (studentId && feedbackText) {
+                feedbackData[course].push({ studentId, feedback: feedbackText, timestamp: new Date().toLocaleString() });
+                displayFeedback(course);
+                document.getElementById("studentId").value = ""; // Clear input fields
+                document.getElementById("feedbackText").value = "";
+            } else {
+                alert("Please enter student ID and feedback.");
+            }
+        }
+
+        function displayFeedback(course) {
+            const feedbackItems = document.getElementById("feedbackItems");
+            feedbackItems.innerHTML = ""; // Clear previous feedback
+
+            feedbackData[course].forEach(feedback => {
+                const feedbackItem = document.createElement("div");
+                feedbackItem.className = "feedbackItem";
+                feedbackItem.innerHTML = `
+                    <p><strong>Student ID:</strong> ${feedback.studentId}</p>
+                    <p><strong>Feedback:</strong> ${feedback.feedback}</p>
+                    <p><strong>Timestamp:</strong> ${feedback.timestamp}</p>
+                `;
+                feedbackItems.appendChild(feedbackItem);
+            });
+        }
+
+        //Initial population of courses and displaying feedback of the first course.
+        populateCourses();
+        displayFeedback(courses[0]);
+
+        //Event listener for course selection change.
+        document.getElementById("courseSelect").addEventListener("change", function () {
+            displayFeedback(this.value);
+        });
+
+    </script>
+
+</body>
+
+</html>
